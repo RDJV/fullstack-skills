@@ -26,7 +26,8 @@ jobs:
           - { os: ubuntu-24.04, python: "3.9" }
           - { os: ubuntu-latest, python: "3.13" }
           - { os: windows-latest, python: "3.13" }
-          - { os: macos-latest, python: "3.13" }
+          # Intel, because GitHub had no arm64 Mac free for three runs in a row (December 2026).
+          - { os: macos-26-intel, python: "3.13" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
