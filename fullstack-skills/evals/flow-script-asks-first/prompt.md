@@ -1,0 +1,1 @@
+Pff, for every release I ask you the same thing again: read the version in package.json, look whether CHANGELOG.md has a section for it, and count the files in src. Is there something smarter than you doing that step by step each time?

@@ -1,0 +1,61 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The scripts promise Python 3.9 or newer on every platform.
+        include:
+          - { os: ubuntu-latest, python: "3.9" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests
+
+  validate:
+    name: plugin and marketplace are valid
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Raise this by hand now and then; Dependabot doesn't see it.
+      CLAUDE_CODE_VERSION: 2.1.352
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      # Validating needs no account and calls no model.
+      - run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+      - run: claude plugin validate .
+      - run: claude plugin validate ./fullstack-skills
+
+  # The one check that main requires, so that the list above can change without touching the ruleset.
+  passed:
+    name: tests passed
+    if: always()
+    needs: [unit, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$UNIT" = success && test "$VALIDATE" = success
+        env:
+          UNIT: ${{ needs.unit.result }}
+          VALIDATE: ${{ needs.validate.result }}

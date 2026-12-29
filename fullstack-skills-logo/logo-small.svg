@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>fullstack-skills — small size</title>
+  <path fill="#2563EB" d="M64 128 128 64H448L384 128H128V224H384L448 288V384L384 448H128L192 384H384V288H128V384L64 448Z"/>
+  <path fill="#EA580C" d="M352 64H448L384 128H288Z M288 224H384L448 288V384L384 448H128L192 384H384V288H224Z"/>
+</svg>

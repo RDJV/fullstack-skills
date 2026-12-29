@@ -1,0 +1,1 @@
+Use the fullstack-skills:retro skill on this session. What happened: I asked you for a new endpoint. You wrote the date in local time and I corrected that to UTC. Then you did the same in the second endpoint, and I had to correct it again. There is no git repository here and you can't run shell commands.

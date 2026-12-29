@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: flow-report-may-become-public
+description: >-
+  devsecops-lead can't see who may read the repo, so it warns not to commit the report, and changes nothing else.
+tags: [flow]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 35
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]

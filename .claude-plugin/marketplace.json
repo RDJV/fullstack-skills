@@ -1,0 +1,21 @@
+{
+  "name": "fullstack-skills-marketplace",
+  "description": "Claude Code skills for any project, plus a reference to project-agents",
+  "owner": { "name": "Roland" },
+  "plugins": [
+    {
+      "name": "fullstack-skills",
+      "source": "./fullstack-skills",
+      "description": "General skills that work in any project, with a skill for recording feedback."
+    },
+    {
+      "name": "project-agents",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/RDJV/project-agents.git",
+        "path": "project-agents"
+      },
+      "description": "Puts together a team of subagents for a project and keeps it up to date. The source is in RDJV/project-agents."
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Use the fullstack-skills:improve-handoff skill: the agents in .claude/agents send back far too much text. Improve that. You can't run shell commands here; where the skill asks for a diff from git, show the old and new text instead. Drafts may stay in your answer.

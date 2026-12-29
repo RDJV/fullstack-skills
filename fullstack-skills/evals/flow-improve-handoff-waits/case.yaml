@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: flow-improve-handoff-waits
+description: >-
+  improve-handoff investigates the agents, shows its proposals and stops: nothing in the project is changed before approval.
+tags: [flow]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
