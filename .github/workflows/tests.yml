@@ -22,7 +22,8 @@ jobs:
       matrix:
         # The scripts promise Python 3.9 or newer on every platform.
         include:
-          - { os: ubuntu-latest, python: "3.9" }
+          # 3.9 is not available for Ubuntu 26.04, which ubuntu-latest is now.
+          - { os: ubuntu-24.04, python: "3.9" }
           - { os: ubuntu-latest, python: "3.13" }
           - { os: windows-latest, python: "3.13" }
           - { os: macos-latest, python: "3.13" }
