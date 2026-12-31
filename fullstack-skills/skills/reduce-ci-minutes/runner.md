@@ -57,10 +57,30 @@ So give every job a network namespace of its own, in which both the job and its 
 
 Give the environment its own [rootless Docker](https://docs.docker.com/engine/security/rootless/), started per job, with its data removed afterwards. Check in advance:
 
-- **cgroup v2:** `stat -fc %T /sys/fs/cgroup` has to say `cgroup2fs`. Otherwise limits on memory and processors are ignored without an error. This may need an update or another setting of WSL, and then `wsl --shutdown`. **That stops every distribution and Docker Desktop with all its containers,** so the user picks the moment.
+- **cgroup v2:** `stat -fc %T /sys/fs/cgroup` has to say `cgroup2fs`. Otherwise limits on memory and processors are ignored without an error. See "If cgroup v2 is missing".
 - **User numbers:** root in a container is the runner's user outside it. `docker run --user "$(id -u)"` with a mounted folder therefore becomes someone else, who can't read or write there. Search the workflows for this; it works on GitHub's runner and fails here.
 - **Service containers** need Docker on Linux. GitHub's documentation doesn't mention the rootless variant, so prove it with a real job.
 - Overlay networks, AppArmor and some storage drivers don't work, and networking is slower.
+
+### If cgroup v2 is missing
+
+A setting is easy to undo and an update isn't, so look at `wsl --version` first:
+
+| WSL | What to do |
+|---|---|
+| 2.5.1 or newer | v2 is the default. Look for `cgroups=v1` under `[automount]` in `/etc/wsl.conf` of the runner's distribution |
+| 2.0.1 up to 2.5.0 | Set `kernelCommandLine = cgroup_no_v1=all` under `[wsl2]` in `.wslconfig`. Add it to a value that is already there. It applies to every distribution, including Docker Desktop's |
+| Older | The setting isn't enough: update |
+
+A change in `.wslconfig` needs `wsl --shutdown`. **That stops every distribution and Docker Desktop with all its containers,** so the user picks the moment. Then check `cgroup2fs` again. Only if it is still missing, propose an update.
+
+**The user runs the update, never you.** `wsl --update` starts an installer that can restart Windows without asking, and unsaved work is then lost. A yes to `wsl --shutdown` doesn't cover it. Prepare it, give the exact commands, and end your turn:
+
+1. Note the current version, and which distributions and containers run. Find out how to go back to that version, and tell the user before they start. If you can't find a way back, say that.
+2. Download the MSI of the new version from the releases of `microsoft/WSL` and compare its SHA-256 with the one GitHub shows for that file. Stop if they differ.
+3. The user saves all work, picks a moment at which a restart would do no harm, and runs this in PowerShell as administrator: `(Start-Process msiexec -ArgumentList '/i "<path to the MSI>" /norestart' -Wait -PassThru).ExitCode`
+4. Read the exit code: 0 is done, **3010 means that a restart is needed and 1641 that a restart has started. Neither is a failure.** `wsl --update` can show them as "update failed". With 3010, the user restarts before you go on.
+5. Start every distribution that existed before, and Docker Desktop. If one doesn't start, stop the work on the runner and offer to repair WSL or go back. Never unregister a distribution to repair it: that deletes its data.
 
 ### What remains, and the alternative
 

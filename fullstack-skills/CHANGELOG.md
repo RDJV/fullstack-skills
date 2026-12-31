@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 (2026-12-31)
+
+- `reduce-ci-minutes` 1.1: warns that an update of WSL can restart Windows without asking. If cgroup v2 is missing, it looks at the WSL version and tries a setting first. An update is prepared by Claude and run by the user, with `/norestart`, a checked download and a way back looked up in advance. The exit codes 3010 and 1641 count as "restart", not as "failed". Afterwards every distribution and Docker Desktop has to start before the work on the runner goes on. (#2)
+
 ## 1.7.0 (2026-12-29)
 
 - `reduce-ci-minutes` 1.0: new. Measures the GitHub Actions minutes of a project per job, event and operating system, proposes measures with their saving and what they give up, and carries out the chosen ones in one pull request that shows the checks before and after. Can move Linux jobs to a separate WSL environment and Windows jobs to Windows Sandbox on the user's own computer, for private repositories only. Only starts when you type it.
