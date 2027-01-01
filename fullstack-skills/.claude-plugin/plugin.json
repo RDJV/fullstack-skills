@@ -1,6 +1,6 @@
 {
   "name": "fullstack-skills",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Skills for any project: devsecops-lead reviews software, quality and security, ea-stakeholder-brief turns a technical plan into a document for senior management, improve-handoff improves how agents take on work and hand it back, context-rot-audit clears out stale and unnecessary instructions for Claude, procedures-to-skills moves task-specific procedures out of CLAUDE.md and agent prompts, trim-context reduces what sessions and subagents load at startup, tune-agent-models matches the model and effort of agents and skills to their work, retro turns a finished session into improvements to CLAUDE.md, skills and agents, implement-plan carries out an implementation plan step by step, automate-cve-response sets up automatic detection, reporting and fixing of CVEs for the whole stack, action-to-script turns repeated actions into one script with a compact, verified result, reduce-ci-minutes lowers the GitHub Actions minutes of a project without losing a check, and feedback records improvements to these skills as GitHub issues.",
   "icon": "./logo.png",
   "author": { "name": "Roland" },

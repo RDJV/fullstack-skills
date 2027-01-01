@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 (2027-01-01)
+
+- `reduce-ci-minutes` 1.2, for a runner of your own: looks at the type of disk before it proposes a place and a number of jobs at once, and advises one job at a time on a hard disk. Every job sees its work directory at the same path. A new proof measures whether the clock steps back, with `systemd-timesyncd` as the first cause to look for; the user decides what to do with the outcome. More than one job at once is advised only after three green runs in a row of the project's own workflow. (#3)
+
 ## 1.7.1 (2026-12-31)
 
 - `reduce-ci-minutes` 1.1: warns that an update of WSL can restart Windows without asking. If cgroup v2 is missing, it looks at the WSL version and tries a setting first. An update is prepared by Claude and run by the user, with `/norestart`, a checked download and a way back looked up in advance. The exit codes 3010 and 1641 count as "restart", not as "failed". Afterwards every distribution and Docker Desktop has to start before the work on the runner goes on. (#2)

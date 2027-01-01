@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 # Reduce CI minutes
 
-Version: reduce-ci-minutes 1.1
+Version: reduce-ci-minutes 1.2
 
 Input: $ARGUMENTS
 
@@ -83,9 +83,9 @@ If a change turns out to cost a check that the proposal didn't mention, stop and
 
 Read [runner.md](runner.md) completely. It covers Linux jobs in a separate WSL environment and Windows jobs in Windows Sandbox. Check again that the repository is private.
 
-First look, without changing anything, at what the computer has, and show the plan: what gets installed where, what it can reach, how much memory, processor and disk it gets, what has to restart, what risk remains, and how to remove everything. **Ask for approval of the installation and end your turn.** Ask again before you register the first runner.
+First look, without changing anything, at what the computer has, and show the plan: what gets installed where, what it can reach, how much memory, processor and disk it gets, on which type of disk it lives and how many jobs at once you advise because of that, what has to restart, what risk remains, and how to remove everything. **Ask for approval of the installation and end your turn.** Ask again before you register the first runner.
 
-The proofs in `runner.md` come before the first real job. If one fails, no job moves to that runner; say so and give the alternative.
+The proofs in `runner.md` come before the first real job. If one fails, no job moves to that runner; say so and give the alternative. The clock is the exception: report it, and the user decides.
 
 ## 5. Prove it
 
@@ -93,6 +93,7 @@ The proofs in `runner.md` come before the first real job. If one fails, no job m
 2. **A failing check turns red.** Break one test in a temporary commit on the branch, show the red check, and remove the commit. Do the same for each condition that skips jobs: a change in code must start them.
 3. **Compare the minutes** of a run before and a comparable run after: `measure_minutes.py --run <before> --run <after>`, or each separately. The difference per month stays an estimate; propose measuring again after two weeks.
 4. **Go back once,** if jobs moved to a runner of your own: show that a job runs on GitHub's runner again.
+5. **More than one job at once** on a runner of your own only after the comparison in `runner.md`.
 
 These runs cost minutes themselves. Combine proofs in one run where you can.
 
