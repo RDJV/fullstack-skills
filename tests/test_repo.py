@@ -142,8 +142,12 @@ class Repo(unittest.TestCase):
         workflow = read(ROOT / ".github" / "workflows" / "tests.yml")
         for check in rules["required_status_checks"]["required_status_checks"]:
             self.assertRegex(workflow, rf"(?m)^    name: {re.escape(check['context'])}$")
-        for action in re.findall(r"uses: (\S+)", workflow):
-            self.assertRegex(action, r"@[0-9a-f]{40}$", "pin actions to a commit")
+
+    def test_actions_are_pinned_to_a_commit(self):
+        for path in (ROOT / ".github" / "workflows").glob("*.yml"):
+            for action in re.findall(r"uses: (\S+)", read(path)):
+                with self.subTest(path.name, action=action):
+                    self.assertRegex(action, r"@[0-9a-f]{40}$")
 
     def test_skills_have_name_and_version(self):
         self.assertTrue(SKILLS)
@@ -162,6 +166,14 @@ class Repo(unittest.TestCase):
             with self.subTest(path.parent.name):
                 self.assertIn(f"`{path.parent.name}`", read(ROOT / "README.md"))
         self.assertIn("(its name starts with `fullstack-skills:`)", feedback)     # covers every skill in the plugin
+
+    def test_page_shows_every_skill(self):
+        page = read(ROOT / "site" / "index.html")
+        listed = {name: bool(typed) for name, typed in
+                  re.findall(r'<dt><code>([\w-]+)</code>( <span class="typed">)?', page)}
+        # feedback has a section of its own instead of a line in the list.
+        self.assertIn("/fullstack-skills:feedback", page)
+        self.assertEqual(listed, {name: typed for name, (typed, _) in SAFETY.items() if name != "feedback"})
 
     def test_general_skills_do_not_depend_on_one_project(self):
         for path in SKILLS:

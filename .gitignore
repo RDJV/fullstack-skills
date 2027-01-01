@@ -4,3 +4,4 @@ __pycache__/
 Thumbs.db
 .claude/settings.local.json
 fullstack-skills/evals/results/
+_site/

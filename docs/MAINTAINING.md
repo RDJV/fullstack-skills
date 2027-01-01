@@ -53,11 +53,22 @@ These are not in the code, so set them once in a new repo, after the first push:
 2. Settings → Security and quality → Advanced Security: turn on private vulnerability reporting, because `SECURITY.md`
    refers to it, and check that secret scanning with push protection is on.
 3. Settings → General → Social preview: upload `fullstack-skills-logo/github-social-preview.png`.
+4. Settings → Pages → Source: choose "GitHub Actions". See "The page" below.
 
 ## Adding a skill
 
 A skill belongs here only if it works in any project. Put it in `fullstack-skills/skills/<name>/SKILL.md`, with a
-`Version:` line, and add it to the table in the README and to `SAFETY` in `tests/test_repo.py`. Leave out names of projects, companies and people.
+`Version:` line, and add it to the table in the README, to the list in `site/index.html` and to `SAFETY` in
+`tests/test_repo.py`. Leave out names of projects, companies and people.
+
+## The page
+
+`site/index.html` is the page at <https://rdjv.github.io/fullstack-skills/>. `.github/workflows/pages.yml` publishes it
+when it or a logo changes on `main`, and puts the logos next to it in `logo/`. To look at it locally:
+
+```bash
+mkdir -p _site && cp -r site/. _site && cp -r fullstack-skills-logo/. _site/logo && python -m http.server -d _site
+```
 
 ## Logo
 

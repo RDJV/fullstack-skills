@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fullstack-skills: Claude Code skills for any project</title>
+<meta name="description" content="Claude Code skills that work in any project: review software and security, explain and carry out plans, lower CI minutes and keep instructions lean.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://rdjv.github.io/fullstack-skills/">
+<link rel="icon" href="logo/favicon.ico" sizes="32x32">
+<link rel="icon" href="logo/logo-small.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rdjv.github.io/fullstack-skills/">
+<meta property="og:title" content="fullstack-skills">
+<meta property="og:description" content="Claude Code skills that work in any project.">
+<meta property="og:image" content="https://rdjv.github.io/fullstack-skills/logo/github-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Before the first paint, so that a saved choice does not flash the other theme.
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --panel: #f0f4fb; --line: #cbd5e6; --text: #0d1117; --soft: #4a5568; --link: #1d4fd7;
+    --blue: #2563eb; --orange: #ea580c;      /* the two colors of the logo */
+    --cut: 14px;                             /* the 45 degree corner of the logo */
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0d1117; --panel: #161d29; --line: #2f3b4f; --text: #eef2f8; --soft: #a3b0c4; --link: #86adff;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1117; --panel: #161d29; --line: #2f3b4f; --text: #eef2f8; --soft: #a3b0c4; --link: #86adff;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 system-ui, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--link); text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  h1, h2, h3 { line-height: 1.15; text-wrap: balance; margin: 0; }
+  h2 { font-size: 1.75rem; letter-spacing: -.02em; }
+  p { margin: 0; max-width: 64ch; text-wrap: pretty; }
+  code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+  .command { display: inline-block; }          /* moves to a new line as a whole, instead of breaking at a hyphen */
+  section { padding: 72px 0 0; }
+  .soft { color: var(--soft); }
+
+  .top { display: flex; justify-content: flex-end; align-items: center; gap: 20px; padding-top: 20px; }
+  button { font: inherit; font-size: .9375rem; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+    padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: var(--link); }
+
+  .hero { display: grid; grid-template-columns: 1fr 300px; gap: 24px 56px; align-items: center; padding-top: 32px; }
+  .hero img { width: 100%; height: auto; display: block; }
+  h1 { font-size: clamp(2.25rem, 6.2vw, 4rem); font-weight: 800; letter-spacing: -.045em; }
+  .lead { font-size: 1.25rem; line-height: 1.5; margin-top: 16px; max-width: 36ch; }
+
+  .install { margin-top: 40px; }
+  .cmd { display: flex; align-items: flex-start; gap: 16px; background: var(--panel); padding: 20px 24px; margin-bottom: 16px;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+  .cmd pre { margin: 0; flex: 1; min-width: 0; white-space: pre-wrap; line-height: 1.8; }
+  .cmd button { background: var(--bg); min-width: 5.5em; }
+  .cmd button:focus-visible { outline-offset: 0; }
+
+  .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; margin-top: 32px; }
+  .groups h3 { font-size: 1.125rem; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+  dl { margin: 0; }
+  dt { margin-top: 16px; font-weight: 600; }
+  dd { margin: 2px 0 0; color: var(--soft); }
+  .typed { font-size: .8125rem; font-weight: 400; color: var(--soft); border: 1px solid var(--line); padding: 1px 7px; margin-left: 6px;
+    white-space: nowrap; }
+
+  /* The feedback loop: blue is you, orange is the maintainer, cut and joined like the logo. */
+  .loop { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .loop .who { display: block; padding: 10px 12px 10px 34px; margin-right: -16px; font-weight: 700; color: #fff; background: var(--blue);
+    clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%); }
+  .loop .maintainer .who { background: var(--orange); color: #0d1117; }
+  .loop li:last-child .who { margin-right: 0; }
+  .loop h3 { font-size: 1.125rem; margin: 18px 0 6px; }
+  .loop p { padding-right: 12px; font-size: 1rem; color: var(--soft); }
+  .back { position: relative; margin: 20px 12.5% 0 37.5%; height: 30px; border: 2px solid var(--line); border-top: 0; }
+  .back::before { content: ""; position: absolute; left: -8px; top: -9px; border: 7px solid transparent; border-top: 0; border-bottom: 11px solid var(--soft); }
+  .again { margin: 10px 12.5% 0 37.5%; text-align: center; }
+  .notes { margin: 36px 0 0; padding-left: 1.2em; }
+  .notes li { margin-top: 8px; max-width: 72ch; }
+
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 80px; padding: 24px 0 40px;
+    border-top: 1px solid var(--line); font-size: .9375rem; color: var(--soft); }
+  .mark { width: 36px; height: 36px; background: currentColor; -webkit-mask: url(logo/logo-mono.svg) center / 130%; mask: url(logo/logo-mono.svg) center / 130%; }
+  footer span { margin-right: auto; }
+
+  @media (max-width: 760px) {
+    section { padding-top: 56px; }
+    .hero { grid-template-columns: 1fr; padding-top: 8px; }
+    .hero img { width: 132px; order: -1; margin-left: -20px; }
+    .groups { grid-template-columns: 1fr; }
+    .cmd { flex-direction: column; padding: 20px; }
+    .loop { grid-template-columns: 1fr; gap: 28px; }
+    .loop .who { margin-right: 0; }
+    .back { display: none; }
+    .again { margin: 24px 0 0; text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <a href="https://github.com/RDJV/fullstack-skills">View on GitHub</a>
+      <button type="button" id="theme" hidden></button>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>fullstack-skills</h1>
+        <p class="lead">Claude Code skills that work in any project, from security review to lower CI minutes.</p>
+      </div>
+      <img src="logo/logo.svg" alt="" width="300" height="300">
+    </div>
+  </header>
+
+  <main>
+    <div class="install">
+      <div class="cmd">
+        <pre><code id="commands">claude plugin marketplace add RDJV/fullstack-skills
+claude plugin install fullstack-skills@fullstack-skills-marketplace</code></pre>
+        <button type="button" id="copy" hidden>Copy</button>
+      </div>
+      <p>Start a new session. Then type a command such as <code class="command">/fullstack-skills:devsecops-lead</code>, or ask in plain words.</p>
+    </div>
+
+    <section>
+      <h2>The skills</h2>
+      <p class="soft" style="margin-top:12px">Skills that change your code, instructions or agents show a proposal first and wait for your approval. Skills marked <span class="typed" style="margin:0">command only</span> start only when you type them.</p>
+      <div class="groups">
+        <div>
+          <h3>Security and plans</h3>
+          <dl>
+            <dt><code>devsecops-lead</code></dt>
+            <dd>Reviews whether your quality and security controls really work.</dd>
+            <dt><code>automate-cve-response</code></dt>
+            <dd>Finds, assesses, reports and, where possible, fixes new CVEs.</dd>
+            <dt><code>ea-stakeholder-brief</code></dt>
+            <dd>Explains a technical plan to senior management.</dd>
+            <dt><code>implement-plan</code> <span class="typed">command only</span></dt>
+            <dd>Carries out a plan step by step and remembers the progress.</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Leaner instructions</h3>
+          <dl>
+            <dt><code>context-rot-audit</code> <span class="typed">command only</span></dt>
+            <dd>Finds stale, duplicate and conflicting instructions.</dd>
+            <dt><code>procedures-to-skills</code> <span class="typed">command only</span></dt>
+            <dd>Moves procedures out of CLAUDE.md into skills.</dd>
+            <dt><code>trim-context</code> <span class="typed">command only</span></dt>
+            <dd>Measures and reduces what every session loads at startup.</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Better agents</h3>
+          <dl>
+            <dt><code>improve-handoff</code></dt>
+            <dd>Improves how agents take on work and hand it back.</dd>
+            <dt><code>tune-agent-models</code> <span class="typed">command only</span></dt>
+            <dd>Matches model and effort to the work of each agent.</dd>
+            <dt><code>retro</code></dt>
+            <dd>Turns a finished session into up to five improvements.</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Fewer tokens and minutes</h3>
+          <dl>
+            <dt><code>action-to-script</code></dt>
+            <dd>Turns repeated actions into one script with a short, verified result.</dd>
+            <dt><code>reduce-ci-minutes</code> <span class="typed">command only</span></dt>
+            <dd>Lowers your GitHub Actions minutes without losing a check.</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="feedback">
+      <h2>How feedback works</h2>
+      <p class="soft" style="margin-top:12px">Your experience in a real project becomes an issue, the issue can become a better skill, and an update brings it to everyone.</p>
+      <ol class="loop">
+        <li>
+          <span class="who">You</span>
+          <h3>Use a skill</h3>
+          <p>Notice what was wrong, missing or a good idea.</p>
+        </li>
+        <li>
+          <span class="who">You</span>
+          <h3>Send feedback</h3>
+          <p>Type <code class="command">/fullstack-skills:feedback</code>. Claude writes the issue, and you approve the exact text before it is posted.</p>
+        </li>
+        <li class="maintainer">
+          <span class="who">Maintainer</span>
+          <h3>Weigh and release</h3>
+          <p>You get an answer on the issue. If the change is made, it comes out in a new version.</p>
+        </li>
+        <li>
+          <span class="who">You</span>
+          <h3>Update and try again</h3>
+          <p>Type <code class="command">/fullstack-skills:feedback result</code> to say whether it works now.</p>
+        </li>
+      </ol>
+      <div class="back" aria-hidden="true"></div>
+      <p class="again soft">Your result goes back to the same issue. It closes when the change works.</p>
+      <ul class="notes">
+        <li><strong>The issue is public,</strong> under your own GitHub account. Claude leaves out names of projects, companies and people, but read the text yourself too.</li>
+        <li><strong>Posting needs the GitHub CLI</strong> (<code>gh</code>). Without it, paste the text into a <a href="https://github.com/RDJV/fullstack-skills/issues/new/choose">new issue</a>.</li>
+        <li><strong>Found a security problem?</strong> Don't open an issue. <a href="https://github.com/RDJV/fullstack-skills/security">Report it privately</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="mark" aria-hidden="true"></div>
+    <span>Made by Roland Ossevoort. Apache License 2.0.</span>
+    <a href="https://github.com/RDJV/fullstack-skills#readme">Documentation</a>
+    <a href="https://github.com/RDJV/fullstack-skills/blob/main/fullstack-skills/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/RDJV/fullstack-skills/issues">Issues</a>
+  </footer>
+</div>
+<script>
+  const root = document.documentElement, theme = document.getElementById("theme"), copy = document.getElementById("copy");
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
+  const label = () => { theme.textContent = isDark() ? "Light mode" : "Dark mode"; };
+  theme.addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    label();
+  });
+  system.addEventListener("change", label);
+  label();
+  theme.hidden = false;
+
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(document.getElementById("commands").textContent); copy.textContent = "Copied"; }
+      catch { copy.textContent = "Failed"; }
+      setTimeout(() => { copy.textContent = "Copy"; }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
