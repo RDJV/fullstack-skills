@@ -18,6 +18,7 @@ A job runs code from a pull request and from every dependency it installs. Assum
 | Never the socket of Docker Desktop | It gives control over all containers, and through them over files |
 | No access to the computer's own ports or the home network | See "Network" |
 | Limits on memory, processors, disk, duration and jobs at once | The user is working on the same computer |
+| Every job sees its work directory at the same absolute path, whichever place it runs in | Reports and artifacts can hold absolute paths, and a later job reads them. GitHub's runners do this too |
 
 Anyone who can open a pull request can change the workflow, including `runs-on`. So the protection has to be in the runner, not in the workflow. Look who has access to the repository and whether workflows from forks are allowed.
 
@@ -39,12 +40,15 @@ Start it by hand at first. Starting it automatically at logon is a separate ques
 
 ## Linux jobs: a separate WSL environment
 
+**Look at the disk first,** before you propose a place and a number of jobs at once. In PowerShell, for the drive where the distribution will live: `Get-Partition -DriveLetter <letter> | Get-Disk | Get-PhysicalDisk | Select-Object MediaType`. If it says `Unspecified`, ask the user. Choose an SSD from the start (`--location` with `wsl --install`), because moving a distribution later can need a `wsl --shutdown`. If there is only a hard disk, advise one job at a time: with more, database and browser tests can run into their time limits.
+
 Never the user's daily distribution. Install a second one under its own name (`wsl --install <distribution> --name <name> --no-launch`; check with `wsl --help` that `--name` exists), as close as possible to the image the jobs use now.
 
 - `/etc/wsl.conf`: `[automount] enabled=false` and `mountFsTab=false`, `[interop] enabled=false` and `appendWindowsPath=false`, `[user] default=<runner>`, `[boot] systemd=true`.
 - The runner's user has no `sudo` and isn't in a `docker` group with a root daemon behind it.
 - Docker Desktop → Settings → Resources → WSL integration: off for this distribution.
 - `/mnt/wsl` is shared by all distributions, and Docker Desktop uses it. Hide it from the jobs.
+- If jobs have separate work directories, mount each one on the same fixed path, in a mount namespace of the job itself.
 - Install in advance, as root, everything for which jobs now use root, such as the system packages of browsers. A step like `--with-deps` then has to go or become conditional. List the tools that the jobs expect from GitHub's image and compare them.
 
 ### Network
@@ -124,10 +128,21 @@ Run these from a job in the new place, not from a shell beside it. Show the outp
 3. **Not present:** `/mnt/c`, `/mnt/wsl`, Windows programs, a Docker socket other than its own, SSH keys, a `gh` login, tokens in the environment.
 4. **No root:** `sudo -n true` fails, and mounting a drive fails.
 5. **Clean:** the first job leaves a file in the home folder, the temporary folder, a Docker volume and an image. The second finds none of them.
-6. **Two jobs at once** with the same service port both pass, if more than one may run.
+6. **Two jobs at once** with the same service port both pass and print the same work directory (`$GITHUB_WORKSPACE`), if more than one may run.
 7. **Limits work:** a job that takes too much memory or time is stopped, and the computer stays usable.
 8. **The controller refuses** when the repository isn't private. Test this with a simulated answer; never make the repository public for it.
 9. **Going back works:** without the variable a job runs on GitHub's runner.
+10. **The clock is steady.** For 75 seconds, compare wall-clock time with the monotonic clock every 10 milliseconds, and list every step back with its time and size.
+
+**If the clock steps back more than 5 ms,** report it before any job moves, and let the user choose. Tests that measure a duration with wall-clock time will fail at random here, and not on GitHub's runners. Look for those tests, and for the cause:
+
+- All distributions share one clock, so look in each of them whether `systemd-timesyncd` is active. It works against WSL's own time synchronization; WSL [turns it off from 3.1.0](https://github.com/microsoft/WSL/pull/42427). In an older version the user can turn it off with `sudo systemctl disable --now systemd-timesyncd`, without a `wsl --shutdown`. In the user's own distribution that is their choice. Measure again afterwards.
+- Docker Desktop can cause steps of a few milliseconds every 30 seconds. Those stay.
+- The other way is in the project: measure durations in tests with a monotonic clock.
+
+## More than one job at once
+
+Start with one. Proof 6 shows that jobs don't get in each other's way, not that the computer can carry them. Advise more only after **three green runs in a row of the project's own workflow** with that number, on the same commit as a run with one. Compare the result and the duration, and look at the waiting time for the disk (`/proc/pressure/io`). One red run that is green with one job at a time means: stay at the lower number.
 
 ## Hand over
 
